@@ -62,9 +62,10 @@ def draw_celebration(image, goal_reached, w, h, time_to_goal):
         cv2.rectangle(image, (0, 0), (w, h), color, 10)
 
 
-def draw_graph(rep_times):
+def draw_graph(rep_times, goal):
     if len(rep_times) > 0:
         total_reps = len(rep_times)
+        goal_rep = min(goal, total_reps)
 
         fig = plt.figure(figsize=(8, 5))
         mgr = plt.get_current_fig_manager()
@@ -73,11 +74,17 @@ def draw_graph(rep_times):
 
         fig.canvas.manager.set_window_title("Pushup Analysis")
         plt.plot(rep_times, range(1, total_reps + 1),
-                 marker='o', color='blue', linewidth=2)
+                 marker='o', color='blue', linewidth=2, label="reps")
+
+        plt.scatter(rep_times[goal_rep - 1], goal_rep,
+                    color='green', s=150, edgecolors='black', zorder=5, label=f"Goal ({goal_rep})")
 
         # --- Set y-axis scale ---
         plt.yticks(range(0, total_reps + 1, 1))  # each tick = 1 rep
+        plt.xticks(range(0, int(rep_times[-1]) + 1, 1))
         plt.ylim(0, math.ceil(total_reps + 1))   # extend slightly above max
+
+        plt.legend(loc='lower right')
 
         plt.title('Push-ups Over Time')
         plt.xlabel('Time (seconds)')

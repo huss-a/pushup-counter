@@ -32,6 +32,9 @@ rep_sound = load_sound("beep.wav")
 cap = cv2.VideoCapture("vid1.mp4")
 cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
+fps = cap.get(cv2.CAP_PROP_FPS)
+delay_ms = int(1000 / fps)
+
 res = 1280, 720
 
 # Create window and set fullscreen BEFORE loop
@@ -134,8 +137,7 @@ with mp_pose.Pose(model_complexity=0, min_detection_confidence=0.5, min_tracking
 
         frame = cv2.resize(frame, res)
         cv2.imshow("AI Push-Up Counter", image)
-
-        key = cv2.waitKey(10) & 0xff
+        key = cv2.waitKey(delay_ms) & 0xff
         if key == ord('q'):
             break
         elif key == ord('r'):
@@ -151,4 +153,4 @@ with mp_pose.Pose(model_complexity=0, min_detection_confidence=0.5, min_tracking
 cap.release()
 cv2.destroyAllWindows()
 
-draw_graph(rep_times)
+draw_graph(rep_times, REP_GOAL)
