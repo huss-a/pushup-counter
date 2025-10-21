@@ -1,7 +1,7 @@
 import cv2
 import mediapipe as mp
 from utils import calculate_angle, form_feedback
-from draw import draw_counter_box, draw_timer, draw_angle_bar, draw_rep_goal, draw_form_feedback, draw_celebration
+from draw import draw_counter_box, draw_timer, draw_angle_bar, draw_rep_goal, draw_form_feedback, draw_celebration, draw_graph
 from audio import load_sound, play_sound
 from mediapipe.framework.formats import landmark_pb2
 import time
@@ -14,19 +14,22 @@ mp_pose = mp.solutions.pose
 counter = 0
 position = None
 frame_count = 0
-REP_GOAL = int(input("How many pushups do you aim for? "))
-if REP_GOAL == -1:
+REP_GOAL = input("How many pushups do you aim for? ")
+if REP_GOAL == '':
     REP_GOAL = 10
+else:
+    REP_GOAL = int(REP_GOAL)
 time_to_goal = None
 goal_reached = False
 start_time = time.time()
+rep_times = []
 
 # Load sounds
 celebration_sound = load_sound("celebration.wav")
 rep_sound = load_sound("beep.wav")
 
 # ------------------- Video Capture -------------------
-cap = cv2.VideoCapture(1)
+cap = cv2.VideoCapture("vid1.mp4")
 cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280)
 cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
 res = 1280, 720
@@ -79,9 +82,10 @@ with mp_pose.Pose(model_complexity=0, min_detection_confidence=0.5, min_tracking
             # Counting
             if angle > 160:
                 position = "UP"
-            elif angle < 100 and position == "UP":
+            elif angle < 120 and position == "UP":
                 position = "DOWN"
                 counter += 1
+                rep_times.append(time.time() - start_time)
                 play_sound(rep_sound)
 
             feedback = form_feedback(angle)
@@ -130,8 +134,21 @@ with mp_pose.Pose(model_complexity=0, min_detection_confidence=0.5, min_tracking
 
         frame = cv2.resize(frame, res)
         cv2.imshow("AI Push-Up Counter", image)
-        if cv2.waitKey(10) & 0xFF == ord('q'):
+
+        key = cv2.waitKey(10) & 0xff
+        if key == ord('q'):
             break
+        elif key == ord('r'):
+            counter = 0
+            REP_GOAL = 10
+            start_time = time.time()
+            goal_reached = False
+            time_to_goal = None
+            rep_times = []
+            frame_count = 0
+            print("Session reset")
 
 cap.release()
 cv2.destroyAllWindows()
+
+draw_graph(rep_times)

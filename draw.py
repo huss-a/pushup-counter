@@ -2,6 +2,8 @@ import cv2
 import numpy as np
 from mediapipe.framework.formats import landmark_pb2
 import time
+import matplotlib.pyplot as plt
+import math
 
 
 def draw_counter_box(image, counter, position):
@@ -58,3 +60,30 @@ def draw_celebration(image, goal_reached, w, h, time_to_goal):
                     cv2.FONT_HERSHEY_SIMPLEX, 1.5, (0, 255, 255), 3, cv2.LINE_AA)
         color = (0, 255, 0) if int(time.time()*2) % 2 == 0 else (0, 200, 255)
         cv2.rectangle(image, (0, 0), (w, h), color, 10)
+
+
+def draw_graph(rep_times):
+    if len(rep_times) > 0:
+        total_reps = len(rep_times)
+
+        fig = plt.figure(figsize=(8, 5))
+        mgr = plt.get_current_fig_manager()
+
+        mgr.full_screen_toggle()
+
+        fig.canvas.manager.set_window_title("Pushup Analysis")
+        plt.plot(rep_times, range(1, total_reps + 1),
+                 marker='o', color='blue', linewidth=2)
+
+        # --- Set y-axis scale ---
+        plt.yticks(range(0, total_reps + 1, 1))  # each tick = 1 rep
+        plt.ylim(0, math.ceil(total_reps + 1))   # extend slightly above max
+
+        plt.title('Push-ups Over Time')
+        plt.xlabel('Time (seconds)')
+        plt.ylabel('Reps Completed')
+        plt.grid(True, which='both', linestyle='--', alpha=0.6)
+        plt.tight_layout()
+        plt.show()
+    else:
+        print("No reps recorded.")
